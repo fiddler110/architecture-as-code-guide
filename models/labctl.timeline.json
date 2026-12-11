@@ -1,0 +1,24 @@
+{
+  "$schema": "https://calm.finos.org/release/1.3/meta/calm-timeline.json",
+  "moments": [
+    {
+      "unique-id": "labctl.full.architecture",
+      "node-type": "moment",
+      "name": "labctl.full.architecture",
+      "description": "Read-only dashboard, separate write worker behind a body-aware Docker guard, egress allowlist proxy.",
+      "details": {
+        "detailed-architecture": "labctl.full.architecture.json"
+      }
+    },
+    {
+      "unique-id": "labctl.full.v2.architecture",
+      "node-type": "moment",
+      "name": "labctl.full.v2.architecture",
+      "description": "Read-only dashboard, separate write worker behind a body-aware Docker guard, egress allowlist proxy.",
+      "details": {
+        "detailed-architecture": "labctl.full.v2.architecture.json"
+      }
+    }
+  ],
+  "current-moment": "labctl.full.v2.architecture"
+}

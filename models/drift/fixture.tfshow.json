@@ -1,0 +1,4 @@
+{"format_version":"1.0","values":{"root_module":{"resources":[
+ {"address":"azurerm_storage_account.evidence","type":"azurerm_storage_account","values":{"min_tls_version":"TLS1_2","public_network_access_enabled":true,"https_traffic_only_enabled":true}},
+ {"address":"azurerm_postgresql_flexible_server.main","type":"azurerm_postgresql_flexible_server","values":{"public_network_access_enabled":false}},
+ {"address":"azurerm_linux_web_app.api","type":"azurerm_linux_web_app","values":{"https_only":true}}]}}}

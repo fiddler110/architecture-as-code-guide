@@ -1,0 +1,631 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "$id": "https://example.invalid/network.architecture.json",
+  "title": "End-to-end network: user to backend",
+  "description": "Cloudflare, WAF, Azure, ExpressRoute, two carriers, data-centre firewalls and F5s",
+  "nodes": [
+    {
+      "unique-id": "enduser",
+      "node-type": "actor",
+      "name": "End user",
+      "description": "Customer browser"
+    },
+    {
+      "unique-id": "internet-a",
+      "node-type": "network",
+      "name": "Internet (client side)",
+      "description": "Public internet between user and Cloudflare"
+    },
+    {
+      "unique-id": "cloudflare",
+      "node-type": "net:cdn",
+      "name": "Cloudflare",
+      "description": "CDN, DNS, DDoS protection, edge proxy",
+      "metadata": [
+        {
+          "owner": "netsec"
+        }
+      ]
+    },
+    {
+      "unique-id": "internet-b",
+      "node-type": "network",
+      "name": "Internet (origin side)",
+      "description": "Public internet between Cloudflare and our WAF"
+    },
+    {
+      "unique-id": "waf",
+      "node-type": "net:waf",
+      "name": "WAF",
+      "description": "Web application firewall; only accepts Cloudflare source ranges",
+      "metadata": [
+        {
+          "zone": "edge"
+        }
+      ]
+    },
+    {
+      "unique-id": "azure",
+      "node-type": "system",
+      "name": "Azure",
+      "description": "Azure landing zone"
+    },
+    {
+      "unique-id": "az-gw",
+      "node-type": "net:gateway",
+      "name": "Azure gateway",
+      "description": "Front door / application gateway",
+      "metadata": [
+        {
+          "zone": "azure"
+        }
+      ]
+    },
+    {
+      "unique-id": "az-app",
+      "node-type": "service",
+      "name": "Azure app tier",
+      "description": "Web and API workloads",
+      "metadata": [
+        {
+          "zone": "azure"
+        }
+      ]
+    },
+    {
+      "unique-id": "az-er",
+      "node-type": "net:gateway",
+      "name": "ExpressRoute gateway",
+      "description": "Private link to the data centre",
+      "metadata": [
+        {
+          "zone": "azure"
+        }
+      ]
+    },
+    {
+      "unique-id": "carrier-a",
+      "node-type": "network",
+      "name": "Carrier A",
+      "description": "First carrier network"
+    },
+    {
+      "unique-id": "carrier-b",
+      "node-type": "network",
+      "name": "Carrier B",
+      "description": "Second carrier network"
+    },
+    {
+      "unique-id": "er-circuit",
+      "node-type": "network",
+      "name": "ExpressRoute circuit",
+      "description": "Private circuit between Azure and the data centre"
+    },
+    {
+      "unique-id": "datacenter",
+      "node-type": "system",
+      "name": "Data centre",
+      "description": "Primary on-prem site"
+    },
+    {
+      "unique-id": "dc-edge-fw-1",
+      "node-type": "net:firewall",
+      "name": "Edge firewall 1",
+      "description": "Internet-facing firewall, active",
+      "metadata": [
+        {
+          "zone": "dmz",
+          "ha": "active"
+        }
+      ]
+    },
+    {
+      "unique-id": "dc-edge-fw-2",
+      "node-type": "net:firewall",
+      "name": "Edge firewall 2",
+      "description": "Internet-facing firewall, standby",
+      "metadata": [
+        {
+          "zone": "dmz",
+          "ha": "standby"
+        }
+      ]
+    },
+    {
+      "unique-id": "f5-1",
+      "node-type": "net:load-balancer",
+      "name": "F5 BIG-IP 1",
+      "description": "Load balancer and TLS termination, active",
+      "metadata": [
+        {
+          "zone": "dmz",
+          "ha": "active"
+        }
+      ]
+    },
+    {
+      "unique-id": "f5-2",
+      "node-type": "net:load-balancer",
+      "name": "F5 BIG-IP 2",
+      "description": "Load balancer, standby",
+      "metadata": [
+        {
+          "zone": "dmz",
+          "ha": "standby"
+        }
+      ]
+    },
+    {
+      "unique-id": "core-fw",
+      "node-type": "net:firewall",
+      "name": "Internal firewall",
+      "description": "Segments DMZ from backend",
+      "metadata": [
+        {
+          "zone": "core"
+        }
+      ]
+    },
+    {
+      "unique-id": "backend-app",
+      "node-type": "service",
+      "name": "Backend app servers",
+      "description": "Internal application tier",
+      "metadata": [
+        {
+          "zone": "backend"
+        }
+      ]
+    },
+    {
+      "unique-id": "backend-db",
+      "node-type": "database",
+      "name": "Backend database",
+      "description": "Internal data tier",
+      "metadata": [
+        {
+          "zone": "backend"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "c-azure",
+      "relationship-type": {
+        "composed-of": {
+          "container": "azure",
+          "nodes": [
+            "az-gw",
+            "az-app",
+            "az-er"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "c-dc",
+      "relationship-type": {
+        "composed-of": {
+          "container": "datacenter",
+          "nodes": [
+            "dc-edge-fw-1",
+            "dc-edge-fw-2",
+            "f5-1",
+            "f5-2",
+            "core-fw",
+            "backend-app",
+            "backend-db"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "a1",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "enduser"
+          },
+          "destination": {
+            "node": "internet-a"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "a2",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "internet-a"
+          },
+          "destination": {
+            "node": "cloudflare"
+          }
+        }
+      },
+      "description": "TLS to Cloudflare edge"
+    },
+    {
+      "unique-id": "a3",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "cloudflare"
+          },
+          "destination": {
+            "node": "internet-b"
+          }
+        }
+      },
+      "description": "re-encrypted to origin"
+    },
+    {
+      "unique-id": "a4",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "internet-b"
+          },
+          "destination": {
+            "node": "waf"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "a5",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "waf"
+          },
+          "destination": {
+            "node": "az-gw"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "a6",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "az-gw"
+          },
+          "destination": {
+            "node": "az-app"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "a7",
+      "protocol": "TCP",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "az-app"
+          },
+          "destination": {
+            "node": "az-er"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "a8",
+      "protocol": "TCP",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "az-er"
+          },
+          "destination": {
+            "node": "er-circuit"
+          }
+        }
+      },
+      "description": "private peering"
+    },
+    {
+      "unique-id": "a9",
+      "protocol": "TCP",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "er-circuit"
+          },
+          "destination": {
+            "node": "dc-edge-fw-1"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "a10",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "dc-edge-fw-1"
+          },
+          "destination": {
+            "node": "f5-1"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "a11",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "f5-1"
+          },
+          "destination": {
+            "node": "core-fw"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "a12",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "core-fw"
+          },
+          "destination": {
+            "node": "backend-app"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "a13",
+      "protocol": "JDBC",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "backend-app"
+          },
+          "destination": {
+            "node": "backend-db"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "b1",
+      "protocol": "TCP",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "internet-a"
+          },
+          "destination": {
+            "node": "carrier-a"
+          }
+        }
+      },
+      "description": "BGP transit, primary"
+    },
+    {
+      "unique-id": "b2",
+      "protocol": "TCP",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "internet-a"
+          },
+          "destination": {
+            "node": "carrier-b"
+          }
+        }
+      },
+      "description": "BGP transit, secondary"
+    },
+    {
+      "unique-id": "b3",
+      "protocol": "TCP",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "carrier-a"
+          },
+          "destination": {
+            "node": "dc-edge-fw-1"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "b4",
+      "protocol": "TCP",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "carrier-b"
+          },
+          "destination": {
+            "node": "dc-edge-fw-2"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "b5",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "dc-edge-fw-2"
+          },
+          "destination": {
+            "node": "f5-2"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "b6",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "f5-2"
+          },
+          "destination": {
+            "node": "core-fw"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "ha-fw",
+      "protocol": "TCP",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "dc-edge-fw-1"
+          },
+          "destination": {
+            "node": "dc-edge-fw-2"
+          }
+        }
+      },
+      "description": "HA sync"
+    },
+    {
+      "unique-id": "ha-f5",
+      "protocol": "TCP",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "f5-1"
+          },
+          "destination": {
+            "node": "f5-2"
+          }
+        }
+      },
+      "description": "config and connection sync"
+    }
+  ],
+  "flows": [
+    {
+      "unique-id": "user-to-app",
+      "name": "End user to backend via Cloudflare, WAF and Azure",
+      "description": "Customer web traffic",
+      "transitions": [
+        {
+          "relationship-unique-id": "a1",
+          "sequence-number": 1,
+          "description": "User sends request"
+        },
+        {
+          "relationship-unique-id": "a2",
+          "sequence-number": 2,
+          "description": "Cloudflare terminates TLS, applies DDoS and bot rules"
+        },
+        {
+          "relationship-unique-id": "a3",
+          "sequence-number": 3,
+          "description": "Cloudflare forwards to origin"
+        },
+        {
+          "relationship-unique-id": "a4",
+          "sequence-number": 4,
+          "description": "Only Cloudflare ranges reach the WAF"
+        },
+        {
+          "relationship-unique-id": "a5",
+          "sequence-number": 5,
+          "description": "WAF inspects and forwards to Azure"
+        },
+        {
+          "relationship-unique-id": "a6",
+          "sequence-number": 6,
+          "description": "Gateway routes to app tier"
+        },
+        {
+          "relationship-unique-id": "a7",
+          "sequence-number": 7,
+          "description": "App tier calls on-prem services"
+        },
+        {
+          "relationship-unique-id": "a8",
+          "sequence-number": 8,
+          "description": "Over ExpressRoute"
+        },
+        {
+          "relationship-unique-id": "a9",
+          "sequence-number": 9,
+          "description": "Edge firewall filters"
+        },
+        {
+          "relationship-unique-id": "a10",
+          "sequence-number": 10,
+          "description": "F5 load balances"
+        },
+        {
+          "relationship-unique-id": "a11",
+          "sequence-number": 11,
+          "description": "Internal firewall segments"
+        },
+        {
+          "relationship-unique-id": "a12",
+          "sequence-number": 12,
+          "description": "Backend app server handles request"
+        },
+        {
+          "relationship-unique-id": "a13",
+          "sequence-number": 13,
+          "description": "Reads database"
+        }
+      ]
+    },
+    {
+      "unique-id": "carrier-ingress",
+      "name": "Internet to data centre via two carriers",
+      "description": "Direct partner and management traffic over carrier links",
+      "transitions": [
+        {
+          "relationship-unique-id": "b1",
+          "sequence-number": 1,
+          "description": "Primary carrier path"
+        },
+        {
+          "relationship-unique-id": "b3",
+          "sequence-number": 2,
+          "description": "Carrier A hands off to edge firewall 1"
+        },
+        {
+          "relationship-unique-id": "a10",
+          "sequence-number": 3,
+          "description": "Firewall forwards to F5"
+        },
+        {
+          "relationship-unique-id": "a11",
+          "sequence-number": 4,
+          "description": "Internal firewall"
+        },
+        {
+          "relationship-unique-id": "a12",
+          "sequence-number": 5,
+          "description": "Backend"
+        }
+      ]
+    }
+  ]
+}

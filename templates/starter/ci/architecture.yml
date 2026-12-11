@@ -1,0 +1,14 @@
+# Copy to .github/workflows/architecture.yml (GitHub) or .forgejo/workflows/architecture.yml (Forgejo).
+# Make the job a required status check on your main branch.
+name: architecture
+on: [pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest        # or: ${{ fromJSON(vars.RUNNER || '"ubuntu-latest"') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install pyyaml
+      - run: npm install -g @finos/calm-cli@1.74.4      # pin: the CLI releases about weekly
+      - run: ./check.sh

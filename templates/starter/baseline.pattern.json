@@ -1,0 +1,65 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "$id": "https://patterns.example.invalid/baseline.pattern.json",
+  "title": "Baseline: every system declares the secrets control",
+  "description": "The first node must be a system carrying SEC-SECRET-01. Extend with your own required nodes and controls.",
+  "type": "object",
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "prefixItems": [
+        {
+          "$ref": "https://calm.finos.org/release/1.2/meta/core.json#/defs/node",
+          "type": "object",
+          "properties": {
+            "node-type": {
+              "const": "system"
+            },
+            "controls": {
+              "type": "object",
+              "required": [
+                "secrets"
+              ],
+              "properties": {
+                "secrets": {
+                  "type": "object",
+                  "properties": {
+                    "requirements": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "requirement-url": {
+                            "const": "https://controls.example.invalid/security/sec-secret-01.requirement.json"
+                          }
+                        },
+                        "required": [
+                          "requirement-url"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "requirements"
+                  ]
+                }
+              }
+            }
+          },
+          "required": [
+            "controls"
+          ]
+        }
+      ]
+    },
+    "relationships": {
+      "type": "array"
+    }
+  },
+  "required": [
+    "nodes",
+    "relationships"
+  ]
+}

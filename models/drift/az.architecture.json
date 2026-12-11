@@ -1,0 +1,52 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "$id": "https://example.invalid/az",
+  "title": "az",
+  "description": "az",
+  "nodes": [
+    {
+      "unique-id": "api",
+      "node-type": "service",
+      "name": "api",
+      "description": "api",
+      "metadata": [
+        {
+          "runtime": {
+            "terraform-address": "azurerm_linux_web_app.api",
+            "https_only": true
+          }
+        }
+      ]
+    },
+    {
+      "unique-id": "db",
+      "node-type": "database",
+      "name": "db",
+      "description": "db",
+      "metadata": [
+        {
+          "runtime": {
+            "terraform-address": "azurerm_postgresql_flexible_server.main",
+            "public_network_access_enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "unique-id": "evidence",
+      "node-type": "database",
+      "name": "evidence",
+      "description": "evidence",
+      "metadata": [
+        {
+          "runtime": {
+            "terraform-address": "azurerm_storage_account.evidence",
+            "public_network_access_enabled": false,
+            "min_tls_version": "TLS1_2"
+          }
+        }
+      ]
+    }
+  ],
+  "relationships": []
+}

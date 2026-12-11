@@ -1,0 +1,33 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "$id": "https://example.invalid/labctl.architecture.json",
+  "title": "labctl: least-privilege homelab patching",
+  "description": "Read-only dashboard, separate write worker behind a body-aware Docker guard, egress allowlist proxy.",
+  "nodes": [
+    {"unique-id": "operator", "node-type": "actor", "name": "Operator", "description": "Phone or browser user"},
+    {"unique-id": "reverse-proxy", "node-type": "service", "name": "Reverse proxy", "description": "Caddy or Warpgate front door with authentication"},
+    {"unique-id": "dashboard", "node-type": "service", "name": "labctl dashboard", "description": "Read-only UI, update checks, Trivy scans, policy, ntfy pushes",
+      "controls": {"read-only": {"description": "Dashboard can never write to Docker", "requirements": [{"requirement-url": "https://calm.finos.org/release/1.2/meta/control-requirement.json", "config": {"control-id": "labctl-ro", "name": "Dashboard is read-only", "description": "All container changes go through the worker and guard"}}]}}},
+    {"unique-id": "reader", "node-type": "service", "name": "labctl-reader", "description": "Guard in readonly mode; Env/Cmd stripped from inspect"},
+    {"unique-id": "worker", "node-type": "service", "name": "labctl-worker", "description": "Pull, swap, rollback, runbooks, block a site"},
+    {"unique-id": "guard", "node-type": "service", "name": "labctl-guard", "description": "Inspects every Docker API request body, update mode",
+      "controls": {"body-inspection": {"description": "Create only as replacement of renamed container; host-config must match", "requirements": [{"requirement-url": "https://calm.finos.org/release/1.2/meta/control-requirement.json", "config": {"control-id": "labctl-guard-body", "name": "Body-aware Docker guard", "description": "Requests failing any rule are refused"}}]}}},
+    {"unique-id": "egress", "node-type": "service", "name": "labctl-egress", "description": "HTTPS CONNECT proxy with domain allowlist"},
+    {"unique-id": "ntfy", "node-type": "service", "name": "ntfy", "description": "Self-hosted push server (optional)"},
+    {"unique-id": "docker-engine", "node-type": "system", "name": "Docker engine", "description": "Host Docker socket"},
+    {"unique-id": "internet", "node-type": "network", "name": "Allowlisted internet", "description": "Registries, CISA KEV, EPSS"}
+  ],
+  "relationships": [
+    {"unique-id": "r-op-proxy", "protocol": "HTTPS", "relationship-type": {"connects": {"source": {"node": "operator"}, "destination": {"node": "reverse-proxy"}}}},
+    {"unique-id": "r-proxy-dash", "protocol": "HTTP", "relationship-type": {"connects": {"source": {"node": "reverse-proxy"}, "destination": {"node": "dashboard"}}}},
+    {"unique-id": "r-dash-reader", "protocol": "HTTP", "description": "read-only Docker view", "relationship-type": {"connects": {"source": {"node": "dashboard"}, "destination": {"node": "reader"}}}},
+    {"unique-id": "r-reader-engine", "protocol": "HTTP", "description": "reads only", "relationship-type": {"connects": {"source": {"node": "reader"}, "destination": {"node": "docker-engine"}}}},
+    {"unique-id": "r-dash-worker", "protocol": "HTTP", "description": "bearer token", "relationship-type": {"connects": {"source": {"node": "dashboard"}, "destination": {"node": "worker"}}}},
+    {"unique-id": "r-worker-guard", "protocol": "HTTP", "relationship-type": {"connects": {"source": {"node": "worker"}, "destination": {"node": "guard"}}}},
+    {"unique-id": "r-guard-engine", "protocol": "HTTP", "description": "only checked requests", "relationship-type": {"connects": {"source": {"node": "guard"}, "destination": {"node": "docker-engine"}}}},
+    {"unique-id": "r-dash-egress", "protocol": "HTTP", "relationship-type": {"connects": {"source": {"node": "dashboard"}, "destination": {"node": "egress"}}}},
+    {"unique-id": "r-worker-egress", "protocol": "HTTP", "relationship-type": {"connects": {"source": {"node": "worker"}, "destination": {"node": "egress"}}}},
+    {"unique-id": "r-egress-net", "protocol": "HTTPS", "relationship-type": {"connects": {"source": {"node": "egress"}, "destination": {"node": "internet"}}}},
+    {"unique-id": "r-dash-ntfy", "protocol": "HTTP", "relationship-type": {"connects": {"source": {"node": "dashboard"}, "destination": {"node": "ntfy"}}}}
+  ]
+}

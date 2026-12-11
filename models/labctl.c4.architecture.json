@@ -1,0 +1,398 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "$id": "https://example.invalid/labctl.architecture.json",
+  "title": "labctl: least-privilege homelab patching",
+  "description": "Read-only dashboard, separate write worker behind a body-aware Docker guard, egress allowlist proxy.",
+  "nodes": [
+    {
+      "unique-id": "worker",
+      "node-type": "service",
+      "name": "labctl-worker",
+      "description": "Pull, swap, rollback, runbooks, block a site",
+      "metadata": [
+        {
+          "runtime": {
+            "compose-service": "labctl-worker",
+            "mounts-docker-socket": false,
+            "reaches-external-network": false
+          }
+        }
+      ]
+    },
+    {
+      "unique-id": "guard",
+      "node-type": "service",
+      "name": "labctl-guard",
+      "description": "Inspects every Docker API request body, update mode",
+      "controls": {
+        "body-inspection": {
+          "description": "Create only as replacement of renamed container; host-config must match",
+          "requirements": [
+            {
+              "requirement-url": "https://controls.example.invalid/security/docker-guard.requirement.json",
+              "config": {
+                "control-id": "SEC-DOCKER-01",
+                "name": "Mediated container-engine access",
+                "description": "Guard checks every request body",
+                "inspects-request-body": true,
+                "max-request-body-bytes": 1048576
+              }
+            }
+          ]
+        }
+      },
+      "metadata": [
+        {
+          "runtime": {
+            "compose-service": "labctl-guard",
+            "mounts-docker-socket": true,
+            "reaches-external-network": false
+          }
+        }
+      ]
+    },
+    {
+      "unique-id": "docker-engine",
+      "node-type": "system",
+      "name": "Docker engine",
+      "description": "Host Docker socket"
+    },
+    {
+      "unique-id": "operator",
+      "node-type": "actor",
+      "name": "Operator",
+      "description": "Phone or browser user"
+    },
+    {
+      "unique-id": "reverse-proxy",
+      "node-type": "service",
+      "name": "Reverse proxy",
+      "description": "Caddy or Warpgate front door with authentication",
+      "interfaces": [
+        {
+          "unique-id": "proxy-https",
+          "host": "labctl.example.invalid",
+          "port": 443
+        }
+      ]
+    },
+    {
+      "unique-id": "dashboard",
+      "node-type": "service",
+      "name": "labctl dashboard",
+      "description": "Read-only UI, update checks, Trivy scans, policy, ntfy pushes",
+      "controls": {
+        "read-only": {
+          "description": "Dashboard can never write to Docker",
+          "requirements": [
+            {
+              "requirement-url": "https://calm.finos.org/release/1.2/meta/control-requirement.json",
+              "config": {
+                "control-id": "labctl-ro",
+                "name": "Dashboard is read-only",
+                "description": "All container changes go through the worker and guard"
+              }
+            }
+          ]
+        }
+      },
+      "metadata": [
+        {
+          "runtime": {
+            "compose-service": "labctl",
+            "mounts-docker-socket": false,
+            "reaches-external-network": false
+          }
+        }
+      ],
+      "interfaces": [
+        {
+          "unique-id": "dash-http",
+          "host": "labctl",
+          "port": 8080
+        }
+      ]
+    },
+    {
+      "unique-id": "reader",
+      "node-type": "service",
+      "name": "labctl-reader",
+      "description": "Guard in readonly mode; Env/Cmd stripped from inspect",
+      "metadata": [
+        {
+          "runtime": {
+            "compose-service": "labctl-reader",
+            "mounts-docker-socket": true,
+            "reaches-external-network": false
+          }
+        }
+      ]
+    },
+    {
+      "unique-id": "egress",
+      "node-type": "service",
+      "name": "labctl-egress",
+      "description": "HTTPS CONNECT proxy with domain allowlist",
+      "metadata": [
+        {
+          "runtime": {
+            "compose-service": "labctl-egress",
+            "mounts-docker-socket": false,
+            "reaches-external-network": true
+          }
+        }
+      ]
+    },
+    {
+      "unique-id": "ntfy",
+      "node-type": "service",
+      "name": "ntfy",
+      "description": "Self-hosted push server (optional)",
+      "metadata": [
+        {
+          "runtime": {
+            "compose-service": "ntfy",
+            "mounts-docker-socket": false,
+            "reaches-external-network": true
+          }
+        }
+      ]
+    },
+    {
+      "unique-id": "internet",
+      "node-type": "network",
+      "name": "Allowlisted internet",
+      "description": "Registries, CISA KEV, EPSS"
+    },
+    {
+      "unique-id": "labctl-system",
+      "node-type": "system",
+      "name": "labctl",
+      "description": "The homelab patching toolkit"
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "r-worker-guard",
+      "protocol": "HTTP",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "worker"
+          },
+          "destination": {
+            "node": "guard"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-guard-engine",
+      "protocol": "HTTP",
+      "description": "only checked requests",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "guard"
+          },
+          "destination": {
+            "node": "docker-engine"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-op-proxy",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "operator"
+          },
+          "destination": {
+            "node": "reverse-proxy"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-proxy-dash",
+      "protocol": "HTTP",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "reverse-proxy"
+          },
+          "destination": {
+            "node": "dashboard"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-dash-reader",
+      "protocol": "HTTP",
+      "description": "read-only Docker view",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "dashboard"
+          },
+          "destination": {
+            "node": "reader"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-reader-engine",
+      "protocol": "HTTP",
+      "description": "reads only",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "reader"
+          },
+          "destination": {
+            "node": "docker-engine"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-dash-worker",
+      "protocol": "HTTP",
+      "description": "bearer token",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "dashboard"
+          },
+          "destination": {
+            "node": "worker"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-dash-egress",
+      "protocol": "HTTP",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "dashboard"
+          },
+          "destination": {
+            "node": "egress"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-worker-egress",
+      "protocol": "HTTP",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "worker"
+          },
+          "destination": {
+            "node": "egress"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-egress-net",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "egress"
+          },
+          "destination": {
+            "node": "internet"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-dash-ntfy",
+      "protocol": "HTTP",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "dashboard"
+          },
+          "destination": {
+            "node": "ntfy"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-worker-ntfy",
+      "protocol": "HTTP",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "worker"
+          },
+          "destination": {
+            "node": "ntfy"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "c-labctl",
+      "relationship-type": {
+        "composed-of": {
+          "container": "labctl-system",
+          "nodes": [
+            "dashboard",
+            "reader",
+            "worker",
+            "guard",
+            "egress",
+            "ntfy"
+          ]
+        }
+      }
+    }
+  ],
+  "flows": [
+    {
+      "unique-id": "emergency-update",
+      "name": "Emergency update of a vulnerable container",
+      "description": "From a new serious CVE to a safe container swap",
+      "transitions": [
+        {
+          "relationship-unique-id": "r-dash-egress",
+          "sequence-number": 1,
+          "description": "Dashboard fetches CISA KEV and EPSS feeds through the egress proxy"
+        },
+        {
+          "relationship-unique-id": "r-dash-worker",
+          "sequence-number": 2,
+          "description": "Dashboard asks the worker to pull and swap the image"
+        },
+        {
+          "relationship-unique-id": "r-worker-guard",
+          "sequence-number": 3,
+          "description": "Worker sends the Docker API calls to the guard"
+        },
+        {
+          "relationship-unique-id": "r-guard-engine",
+          "sequence-number": 4,
+          "description": "Guard forwards only checked requests to the engine"
+        },
+        {
+          "relationship-unique-id": "r-dash-ntfy",
+          "sequence-number": 5,
+          "description": "Dashboard pushes a notification to the operator"
+        }
+      ]
+    }
+  ]
+}

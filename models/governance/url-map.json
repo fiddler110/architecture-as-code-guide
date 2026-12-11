@@ -1,0 +1,5 @@
+{
+  "https://controls.example.invalid/security/docker-guard.requirement.json": "docker-guard.requirement.json",
+  "https://controls.example.invalid/security/read-only-ui.requirement.json": "read-only-ui.requirement.json",
+  "https://controls.example.invalid/security/enforcement.defs.json": "enforcement.defs.json"
+}

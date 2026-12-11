@@ -1,0 +1,10 @@
+architecture-as-code-guide
+Copyright 2026 fiddler110
+
+This is an independent guide and toolkit. It is not part of, or endorsed by, FINOS.
+
+It works with the Common Architecture Language Model (CALM) and its command-line tool
+(@finos/calm-cli), which are part of https://github.com/finos/architecture-as-code,
+Copyright 2023 FINOS, licensed under the Apache License, Version 2.0.
+Those projects are not redistributed here: the CLI is installed from npm (cli/package.json)
+and the schemas are referenced by URL. The "FINOS" name belongs to its owner.

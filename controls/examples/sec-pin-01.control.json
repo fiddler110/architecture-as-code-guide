@@ -1,0 +1,15 @@
+{
+  "requirement-url": "https://controls.example.invalid/security/sec-pin-01.requirement.json",
+  "config": {
+    "control-id": "SEC-PIN-01",
+    "name": "Pinned artifacts",
+    "description": "Images carry a tag or digest",
+    "require-digest": false,
+    "enforcement": [
+      {
+        "check": "compose-images-pinned",
+        "message": "Image must have a version tag (not latest) or a digest"
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://controls.example.invalid/security/read-only-ui.requirement.json",
+  "title": "SEC-RO-01 Read-only user interface",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://calm.finos.org/release/1.2/meta/control-requirement.json"
+    }
+  ],
+  "properties": {
+    "control-id": {
+      "const": "SEC-RO-01"
+    },
+    "name": {
+      "const": "Read-only user interface"
+    },
+    "description": {
+      "type": "string"
+    },
+    "enforcement": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "https://controls.example.invalid/security/enforcement.defs.json#/$defs/check"
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "check": {
+            "const": "forbid-pattern"
+          },
+          "regex": {
+            "const": "^\\s*(from|import)\\s+worker\\b"
+          }
+        },
+        "required": [
+          "check",
+          "regex"
+        ]
+      }
+    }
+  },
+  "required": [
+    "control-id",
+    "name",
+    "description",
+    "enforcement"
+  ]
+}

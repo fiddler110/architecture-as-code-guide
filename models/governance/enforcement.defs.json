@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://controls.example.invalid/security/enforcement.defs.json",
+  "title": "Enforcement bindings for repository checks",
+  "$defs": {
+    "check": {
+      "oneOf": [
+        { "type": "object", "required": ["check", "paths", "regex", "message"], "additionalProperties": false,
+          "properties": { "check": { "const": "forbid-pattern" }, "paths": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                          "exclude": { "type": "array", "items": { "type": "string" } }, "regex": { "type": "string" }, "message": { "type": "string" } } },
+        { "type": "object", "required": ["check", "paths", "regex", "message"], "additionalProperties": false,
+          "properties": { "check": { "const": "require-pattern" }, "paths": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+                          "regex": { "type": "string" }, "message": { "type": "string" } } },
+        { "type": "object", "required": ["check", "message"], "additionalProperties": false,
+          "properties": { "check": { "const": "compose-socket-holders" }, "message": { "type": "string" } } }
+      ]
+    }
+  }
+}

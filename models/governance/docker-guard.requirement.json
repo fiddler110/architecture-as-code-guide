@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://controls.example.invalid/security/docker-guard.requirement.json",
+  "title": "SEC-DOCKER-01 Mediated container-engine access",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://calm.finos.org/release/1.2/meta/control-requirement.json"
+    }
+  ],
+  "properties": {
+    "control-id": {
+      "const": "SEC-DOCKER-01"
+    },
+    "name": {
+      "const": "Mediated container-engine access"
+    },
+    "description": {
+      "type": "string"
+    },
+    "inspects-request-body": {
+      "const": true
+    },
+    "max-request-body-bytes": {
+      "type": "integer",
+      "maximum": 1048576
+    },
+    "enforcement": {
+      "type": "array",
+      "items": {
+        "$ref": "https://controls.example.invalid/security/enforcement.defs.json#/$defs/check"
+      }
+    }
+  },
+  "required": [
+    "control-id",
+    "name",
+    "description",
+    "inspects-request-body",
+    "max-request-body-bytes"
+  ]
+}
